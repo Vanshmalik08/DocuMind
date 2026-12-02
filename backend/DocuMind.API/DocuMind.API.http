@@ -1,0 +1,86 @@
+# Requests for Visual Studio, Rider or the VS Code "REST Client" extension.
+# Each request maps one to one onto a Postman request if you prefer Postman.
+
+@host = http://localhost:5080
+
+### Health check
+GET {{host}}/health
+
+### Register (the response contains a token; copy it into @token below)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Test User",
+  "email": "test@example.com",
+  "password": "Passw0rd!"
+}
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Passw0rd!"
+}
+
+@token = paste-your-token-here
+
+### Who am I
+GET {{host}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### List documents
+GET {{host}}/api/documents
+Authorization: Bearer {{token}}
+
+### Search documents by file name or content
+GET {{host}}/api/documents?search=leave
+Authorization: Bearer {{token}}
+
+### Upload a document (change the path to a real file)
+POST {{host}}/api/documents/upload
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=DocuMindBoundary
+
+--DocuMindBoundary
+Content-Disposition: form-data; name="file"; filename="notes.txt"
+Content-Type: text/plain
+
+Employees receive 20 days of annual leave per year. Unused leave can be carried over for up to 5 days.
+--DocuMindBoundary--
+
+### Document details and extracted text
+GET {{host}}/api/documents/1
+Authorization: Bearer {{token}}
+
+### Ask a question about documents 1 and 2
+POST {{host}}/api/chat/ask
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "documentIds": [1],
+  "question": "How many days of annual leave do employees get?"
+}
+
+### Conversation list
+GET {{host}}/api/chat/conversations
+Authorization: Bearer {{token}}
+
+### Messages in conversation 1
+GET {{host}}/api/chat/1/messages
+Authorization: Bearer {{token}}
+
+### Dashboard statistics
+GET {{host}}/api/dashboard/stats
+Authorization: Bearer {{token}}
+
+### Delete document 1
+DELETE {{host}}/api/documents/1
+Authorization: Bearer {{token}}
+
+### Delete conversation 1
+DELETE {{host}}/api/chat/1
+Authorization: Bearer {{token}}

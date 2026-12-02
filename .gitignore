@@ -1,0 +1,18 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+App_Data/
+
+# Node
+node_modules/
+dist/
+
+# Secrets and local config
+.env
+appsettings.Local.json
+
+# OS / editor
+.DS_Store
+.idea/

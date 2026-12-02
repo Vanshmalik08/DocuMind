@@ -1,0 +1,281 @@
+@import "tailwindcss";
+
+/* DocuMind design tokens.
+   Ink and paper carry the whole interface. The highlighter yellow is spent
+   in one place only: citations that tie an answer back to a page. */
+@theme {
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+
+  --color-ink: #17233b;
+  --color-ink-soft: #2a3a5c;
+  --color-mute: #566177;
+  --color-paper: #f3f5f8;
+  --color-sheet: #ffffff;
+  --color-rule: #d8dee8;
+  --color-rule-strong: #b9c2d1;
+  --color-marker: #ffe066;
+  --color-marker-soft: #fff3b8;
+  --color-signal: #2b4fd9;
+  --color-signal-soft: #e8edfd;
+  --color-ok: #1f7a4d;
+  --color-ok-soft: #e6f4ec;
+  --color-bad: #b42318;
+  --color-bad-soft: #fdecea;
+
+  --radius-control: 6px;
+}
+
+:root {
+  --topbar-h: 3.5rem;
+}
+@media (min-width: 64rem) {
+  :root {
+    --topbar-h: 0rem;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-marker);
+    color: var(--color-ink);
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  /* ---- Buttons and fields ---- */
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-control px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-ink text-white hover:bg-ink-soft;
+  }
+  .btn-secondary {
+    @apply border border-rule-strong bg-sheet text-ink hover:bg-paper;
+  }
+  .btn-danger {
+    @apply border border-[#e3b0aa] bg-sheet text-bad hover:bg-bad-soft;
+  }
+  .btn-danger-solid {
+    @apply bg-bad text-white hover:bg-[#8f1b12];
+  }
+  .btn-ghost {
+    @apply text-mute hover:bg-ink/5 hover:text-ink;
+  }
+  .btn-sm {
+    @apply min-h-8 px-3 py-1 text-[0.8125rem];
+  }
+
+  .input {
+    @apply min-h-10 w-full rounded-control border border-rule-strong bg-sheet px-3 py-2 text-ink placeholder:text-mute;
+  }
+  .input[aria-invalid="true"] {
+    @apply border-bad;
+  }
+  .field-label {
+    @apply mb-1 block text-sm font-semibold;
+  }
+  .field-error {
+    @apply mt-1 text-[0.8125rem] text-bad;
+  }
+
+  /* ---- Highlighter underline used for the active nav item and inline emphasis ---- */
+  .hl {
+    background-image: linear-gradient(transparent 58%, var(--color-marker) 58%, var(--color-marker) 92%, transparent 92%);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* ---- Page stub: the citation ----
+     A sheet with a folded corner and a highlighter tab. It is the single most
+     characteristic object in the product: every answer points at one. */
+  .stub {
+    position: relative;
+    display: block;
+    background: var(--color-sheet);
+    border: 1px solid var(--color-rule-strong);
+    border-left: 5px solid var(--color-marker);
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+    transition: background-color 0.15s ease;
+  }
+  .stub::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(225deg, transparent 50%, var(--color-rule) 50%);
+  }
+  a.stub:hover,
+  .stub[data-active="true"] {
+    background: var(--color-marker-soft);
+  }
+  .stub:focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: -5px;
+  }
+  .stub-passage {
+    font-family: var(--font-serif);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .stub-passage mark {
+    background: rgba(255, 224, 102, 0.6);
+    color: inherit;
+    padding: 0.05em 0.1em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Inline [n] marker inside answer text. */
+  .cite-marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.35em;
+    height: 1.35em;
+    margin: 0 0.12em;
+    padding: 0 0.3em;
+    border-radius: 3px;
+    background: var(--color-marker);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.72em;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: 0.28em;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .cite-marker:hover,
+  .cite-marker[data-active="true"] {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  /* Document glyph with a folded corner. */
+  .doc-glyph {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: flex-end;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.75rem;
+    padding-bottom: 0.3rem;
+    background: var(--color-sheet);
+    border: 1px solid var(--color-rule-strong);
+    clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-soft);
+  }
+  .doc-glyph::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 11px;
+    height: 11px;
+    background: linear-gradient(225deg, transparent 50%, var(--color-rule) 50%);
+  }
+
+  /* Waiting state: a highlighter sweeps across placeholder lines. */
+  .sweep {
+    position: relative;
+    height: 1rem;
+    overflow: hidden;
+    background: var(--color-rule);
+    border-radius: 2px;
+  }
+  .sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-marker);
+    transform-origin: left center;
+    animation: sweep 2.4s ease-in-out infinite;
+  }
+  .sweep:nth-child(2)::after {
+    animation-delay: 0.35s;
+  }
+  .sweep:nth-child(3)::after {
+    animation-delay: 0.7s;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    background: var(--color-ink);
+    color: #fff;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+}
+
+@keyframes sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  55% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  85% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .sweep::after {
+    animation: none;
+    transform: scaleX(0.45);
+  }
+}
